@@ -1,4 +1,4 @@
-<UserControl x:Class="OPNX.UI.WPF.Controls.OpnxPlaybackTimeline"
+﻿<UserControl x:Class="OPNX.UI.WPF.Controls.OpnxPlaybackTimeline"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -170,9 +170,10 @@
 
                 <Grid x:Name="xTimeLineGrid" Grid.Column="1">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="35"/>
+                        <RowDefinition x:Name="xTimeHeaderRow" Height="35"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
+                    <Grid x:Name="xTimeHeader" Grid.Row="0">
                     <Grid HorizontalAlignment="Left" Margin="20,0,0,0" Grid.Row="0" VerticalAlignment="Center">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="0.5*"/>
@@ -197,6 +198,7 @@
                         <TextBlock x:Name="xTextBlockVisibleEndDate" Margin="0" TextWrapping="Wrap" d:LayoutOverrides="Height" Foreground="{Binding RightTimeForeground, RelativeSource={RelativeSource AncestorType=local:OpnxPlaybackTimeline}}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Text="2011년 11월 17일 목요일" FontSize="10"/>
                         <TextBlock x:Name="xTextBlockVisibleEndTime" TextWrapping="Wrap" Text="13:24:24.143" Margin="0" d:LayoutOverrides="Height" Grid.Row="1" Foreground="{Binding RightTimeForeground, RelativeSource={RelativeSource AncestorType=local:OpnxPlaybackTimeline}}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="10"/>
                     </Grid>
+                    </Grid>
                     <Canvas x:Name="xCanvasOuter" Grid.Row="1" Background="Transparent" ClipToBounds="True">
                         <Canvas x:Name="xCanvasTime" Height="20" Width="1613" Canvas.Left="0" Canvas.Top="0" Background="Transparent">
                             <TextBlock x:Name="xTextBlockTime01" TextWrapping="Wrap" Text="13  10" Width="50" Foreground="#8FA3B8" Canvas.Left="121.764" Canvas.Top="0" TextAlignment="Center"/>
@@ -208,6 +210,7 @@
                         </Canvas>
 
                         <ScrollViewer x:Name="xScrollViewer"
+                                      VerticalScrollBarVisibility="{Binding VerticalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=local:OpnxPlaybackTimeline}}"
                                       Width="1613"
                                       Height="215"
                                       Canvas.Left="0"

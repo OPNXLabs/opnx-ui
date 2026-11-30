@@ -1,4 +1,4 @@
-using OPNX.Lib.Data.ORM.Interfaces;
+﻿using OPNX.Lib.Data.ORM.Interfaces;
 using OPNX.UI.WPF.Utilities;
 using System.Collections;
 using System.Collections.ObjectModel;
@@ -132,6 +132,12 @@ namespace OPNX.UI.WPF.Controls
                 FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                 OnSelectedTimeRangeItemChanged));
 
+        public static readonly DependencyProperty ShowTimeHeaderProperty = DependencyProperty.Register(
+            nameof(ShowTimeHeader), typeof(bool), typeof(OpnxPlaybackTimeline), new PropertyMetadata(true, OnShowTimeHeaderChanged));
+
+        public static readonly DependencyProperty VerticalScrollBarVisibilityProperty = DependencyProperty.Register(
+            nameof(VerticalScrollBarVisibility), typeof(ScrollBarVisibility), typeof(OpnxPlaybackTimeline), new PropertyMetadata(ScrollBarVisibility.Visible));
+
         public static readonly DependencyProperty IsLeftPanelVisibleProperty = DependencyProperty.Register(
             nameof(IsLeftPanelVisible),
             typeof(bool),
@@ -214,6 +220,9 @@ namespace OPNX.UI.WPF.Controls
             get => (bool)GetValue(ShowEntityNameOnTimelineProperty);
             set => SetValue(ShowEntityNameOnTimelineProperty, value);
         }
+
+        public bool ShowTimeHeader { get => (bool)GetValue(ShowTimeHeaderProperty); set => SetValue(ShowTimeHeaderProperty, value); }
+        public ScrollBarVisibility VerticalScrollBarVisibility { get => (ScrollBarVisibility)GetValue(VerticalScrollBarVisibilityProperty); set => SetValue(VerticalScrollBarVisibilityProperty, value); }
 
         public Brush LeftTimeForeground { get => (Brush)GetValue(LeftTimeForegroundProperty); set => SetValue(LeftTimeForegroundProperty, value); }
         public Brush CenterTimeForeground { get => (Brush)GetValue(CenterTimeForegroundProperty); set => SetValue(CenterTimeForegroundProperty, value); }
@@ -446,6 +455,13 @@ namespace OPNX.UI.WPF.Controls
             {
                 control.CurrentTimeRange = item.RangeType;
             }
+        }
+
+        private static void OnShowTimeHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (OpnxPlaybackTimeline)d;
+            control.xTimeHeader.Visibility = control.ShowTimeHeader ? Visibility.Visible : Visibility.Collapsed;
+            control.xTimeHeaderRow.Height = new GridLength(control.ShowTimeHeader ? 35 : 0);
         }
 
         private static void OnIsLeftPanelVisibleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

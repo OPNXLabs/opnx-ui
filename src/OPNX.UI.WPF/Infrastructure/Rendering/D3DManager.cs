@@ -209,7 +209,7 @@ namespace OPNX.UI.WPF.Infrastructure.Rendering
                 Volatile.Write(ref _isResetting, 1);
                 try
                 {
-                    _d3dDevice.ResetEx(ref _presentParams, null);
+                    _d3dDevice.ResetEx(ref _presentParams);
                 }
                 catch (SharpDXException ex)
                 {
@@ -254,7 +254,7 @@ namespace OPNX.UI.WPF.Infrastructure.Rendering
 
                     try
                     {
-                        _d3dDevice.ResetEx(ref _presentParams, null);
+                        _d3dDevice.ResetEx(ref _presentParams);
                     }
                     catch (SharpDXException ex)
                     {

@@ -1,4 +1,4 @@
-<UserControl x:Class="OPNX.UI.WPF.Controls.OpnxDatePicker"
+﻿<UserControl x:Class="OPNX.UI.WPF.Controls.OpnxDatePicker"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -18,7 +18,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Width="75"
+                <TextBlock x:Name="dateText" Width="75"
                            Grid.Column="1"
                            Margin="6,0,0,0"
                            FontSize="{TemplateBinding FontSize}"
@@ -31,7 +31,7 @@
                            Focusable="False"
                            Text="{TemplateBinding Content}" />
 
-                <Grid Grid.Column="2"
+                <Grid x:Name="calendarIcon" Grid.Column="2"
                       Margin="0,0,9,0"
                       Width="24"
                       Height="24"
@@ -104,6 +104,12 @@
                 </Grid>
             </Grid>
             <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:OpnxDatePicker}}" Value="True">
+                    <Setter TargetName="dateText" Property="Width" Value="66" />
+                    <Setter TargetName="dateText" Property="Margin" Value="0" />
+                    <Setter TargetName="calendarIcon" Property="Width" Value="20" />
+                    <Setter TargetName="calendarIcon" Property="Margin" Value="0" />
+                </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="content" Property="Opacity" Value="0.8" />
                 </Trigger>
