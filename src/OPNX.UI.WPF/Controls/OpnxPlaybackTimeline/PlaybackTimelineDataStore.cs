@@ -66,42 +66,14 @@ namespace OPNX.UI.WPF.Controls
 
         public void AddRecordData(IEntityIdentity entity, PlaybackTimelineRecordInfo recordInfo)
         {
-            if (entity == null || recordInfo == null)
-                return;
-
-            var recordData = timelineRecordDatas
-                .FirstOrDefault(r => r.Entity.ID == entity.ID);
-
-            if (recordData != null)
-            {
-                recordData.AddRecordInfo(recordInfo);
-            }
-            else
-            {
-                var newRecordData = new PlaybackTimelineRecordData(entity);
-                newRecordData.AddRecordInfo(recordInfo);
-                timelineRecordDatas.Add(newRecordData);
-            }
+            ArgumentNullException.ThrowIfNull(recordInfo);
+            AddRecordData(entity)?.AddRecordInfo(recordInfo);
         }
 
         public void AddEventData(IEntityIdentity entity, PlaybackTimelineEventInfo eventInfo)
         {
-            if (entity == null || eventInfo == null)
-                return;
-
-            var recordData = timelineRecordDatas
-                .FirstOrDefault(r => r.Entity.ID == entity.ID);
-
-            if (recordData != null)
-            {
-                recordData.AddEventInfo(eventInfo);
-            }
-            else
-            {
-                var newRecordData = new PlaybackTimelineRecordData(entity);
-                newRecordData.AddEventInfo(eventInfo);
-                timelineRecordDatas.Add(newRecordData);
-            }
+            ArgumentNullException.ThrowIfNull(eventInfo);
+            AddRecordData(entity)?.AddEventInfo(eventInfo);
         }
 
         public void Remove(int entityID)

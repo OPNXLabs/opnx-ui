@@ -33,6 +33,8 @@ namespace OPNX.UI.WPF.Controls
             eventInfos.Add(eventInfo);
         }
 
+        public bool RemoveEventInfo(PlaybackTimelineEventInfo eventInfo) => eventInfos.Remove(eventInfo);
+
         public void AddRecordInfo(PlaybackTimelineRecordInfo recordInfo, int mergeIntervalSeconds = 0)
         {
             ArgumentNullException.ThrowIfNull(recordInfo);
@@ -67,7 +69,9 @@ namespace OPNX.UI.WPF.Controls
         {
             long tolerance = mergeIntervalSeconds * 1000L;
 
-            return first.StartTimeUnixMS <= second.EndTimeUnixMS + tolerance &&
+            return first.RecordingType == second.RecordingType &&
+                   ReferenceEquals(first.RecordingBrush, second.RecordingBrush) &&
+                   first.StartTimeUnixMS <= second.EndTimeUnixMS + tolerance &&
                    second.StartTimeUnixMS <= first.EndTimeUnixMS + tolerance;
         }
 

@@ -107,6 +107,7 @@ Call `DetachCellElementAsync` on the UI thread and check its Boolean result befo
 `OpnxPlaybackTimeline` is a review control for navigating recording ranges and events from multiple channels on one time axis rather than a simple slider.
 
 - Per-channel recording start/end ranges
+- `AddRecordData` and `AddEventData` accept per-range brushes directly. Recording ranges merge for the same brush instance. Event entries stay separate; consecutive same-brush overlays are drawn as one nonzero-fill geometry, retaining original hit-test data.
 - Event type, color, description, and merge information
 - Navigation based on center time and visible time range
 - Range-change and visible-data request events

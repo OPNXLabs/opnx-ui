@@ -107,6 +107,7 @@ Layout과 Cell 상태가 별도 모델로 유지되므로 화면을 다시 만�
 `OpnxPlaybackTimeline`은 단순 Slider가 아니라 여러 채널의 녹화 구간과 Event를 하나의 시간 축에서 탐색하기 위한 Review Control입니다.
 
 - 채널별 녹화 시작·종료 구간 표시
+- `AddRecordData`와 `AddEventData`에 구간별 브러시를 직접 전달합니다. 녹화 구간은 같은 브러시 인스턴스끼리 병합합니다. 이벤트 원본은 개별 보관하고 연속된 같은 브러시 구간은 그릴 때 하나의 도형으로 채워 겹침을 처리하며 클릭 판정은 원본을 사용합니다.
 - Event 종류, 색상, 설명 및 병합 정보 표시
 - Center Time과 Visible Time Range 기반 탐색
 - 시간 범위 변경과 필요한 데이터 요청 Event

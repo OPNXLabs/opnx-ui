@@ -104,27 +104,18 @@ namespace OPNX.UI.WPF.Controls
             RefreshTimelineLayout();
         }
 
-        public void AddRecordData(IEntityIdentity entity, long startUnixMs, long endUnixMs, PlaybackTimelineRecordingType recordingType)
+        public void AddRecordData(IEntityIdentity entity, long startUnixMs, long endUnixMs, PlaybackTimelineRecordingType recordingType, Brush? recordingBrush = null)
         {
-            var recordInfo = new PlaybackTimelineRecordInfo(startUnixMs, endUnixMs, recordingType);
-            var findRecordData = GetOrAddTimelineItem(entity);
-
-            findRecordData.AddRecordInfo(recordInfo);
-
+            var recordInfo = new PlaybackTimelineRecordInfo(startUnixMs, endUnixMs, recordingType) { RecordingBrush = recordingBrush };
+            GetOrAddTimelineItem(entity).AddRecordInfo(recordInfo);
             RefreshTimelineLayout();
         }
 
-        public void AddEventData(IEntityIdentity entity, long startUnixMs, long endUnixMs, string eventType, SolidColorBrush eventColor, int mergeEventCount)
+        public void AddEventData(IEntityIdentity entity, long startUnixMs, long endUnixMs, string eventType, Brush? eventColor, int mergeEventCount)
         {
-            var startBeginDate = DateTimeOffset.FromUnixTimeMilliseconds(startUnixMs).UtcDateTime;
-
-            var description = $"{eventType} ({startBeginDate})";
-
+            var description = $"{eventType} ({DateTimeOffset.FromUnixTimeMilliseconds(startUnixMs).LocalDateTime})";
             var eventInfo = new PlaybackTimelineEventInfo(startUnixMs, endUnixMs, eventType, eventColor, description, mergeEventCount);
-            var findRecordData = GetOrAddTimelineItem(entity);
-
-            findRecordData.AddEventInfo(eventInfo);
-
+            GetOrAddTimelineItem(entity).AddEventInfo(eventInfo);
             RefreshTimelineLayout();
         }
 
@@ -354,20 +345,38 @@ namespace OPNX.UI.WPF.Controls
                     Rect recordRect = GetRecordRect(r, recordingBarTop);
 
                     if (recordRect.Right > 0 && recordRect.Left < this.Width)
-                        dc.DrawRectangle(ParentTimelineControl.RecordingBrush, null, recordRect);
+                        dc.DrawRectangle(r.RecordingBrush ?? ParentTimelineControl.RecordingBrush, null, recordRect);
                 }
 
                 var events = recordData.EventInfos;
-                for (int k = 0; k < events.Count; k++)
+                for (int index = 0; index < events.Count;)
                 {
-                    var ev = events[k];
-                    if (ev.EndTimeUnixMS < leftTimeUnixMS || ev.StartTimeUnixMS > rightTimeUnixMS)
-                        continue;
-
-                    Rect eventRect = GetEventRect(ev, recordingBarTop);
-
-                    if (eventRect.Right > 0 && eventRect.Left < this.Width)
-                        dc.DrawRectangle(ev.EventColor, null, eventRect);
+                    var brush = events[index].EventColor ?? ParentTimelineControl.RecordingBrush;
+                    var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+                    bool hasVisibleEvents = false;
+                    using (var context = geometry.Open())
+                    {
+                        // Batch consecutive equal brushes without changing event data or the order of different colors.
+                        while (index < events.Count && ReferenceEquals(events[index].EventColor ?? ParentTimelineControl.RecordingBrush, brush))
+                        {
+                            var ev = events[index++];
+                            if (ev.EndTimeUnixMS < leftTimeUnixMS || ev.StartTimeUnixMS > rightTimeUnixMS)
+                                continue;
+                            Rect rect = GetEventRect(ev, recordingBarTop);
+                            if (rect.Right <= 0 || rect.Left >= Width)
+                                continue;
+                            context.BeginFigure(rect.TopLeft, true, true);
+                            context.LineTo(rect.TopRight, true, false);
+                            context.LineTo(rect.BottomRight, true, false);
+                            context.LineTo(rect.BottomLeft, true, false);
+                            hasVisibleEvents = true;
+                        }
+                    }
+                    if (hasVisibleEvents)
+                    {
+                        geometry.Freeze();
+                        dc.DrawGeometry(brush, null, geometry);
+                    }
                 }
 
                 if (!ParentTimelineControl.ShowEntityNameOnTimeline)

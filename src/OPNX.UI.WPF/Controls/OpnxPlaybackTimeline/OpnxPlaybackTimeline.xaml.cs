@@ -1,4 +1,4 @@
-﻿using OPNX.Lib.Data.ORM.Interfaces;
+using OPNX.Lib.Data.ORM.Interfaces;
 using OPNX.UI.WPF.Utilities;
 using System.Collections;
 using System.Collections.ObjectModel;
@@ -262,13 +262,26 @@ namespace OPNX.UI.WPF.Controls
             RedrawTimelineUI();
         }
         public void AddRecordData(IEntityIdentity entity, long startUnixTimeMS, long endUnixTimeMS, PlaybackTimelineRecordingType recordingType)
+            => AddRecordData(entity, startUnixTimeMS, endUnixTimeMS, recordingType, null);
+
+        public void AddRecordData(IEntityIdentity entity, long startUnixTimeMS, long endUnixTimeMS, PlaybackTimelineRecordingType recordingType, Brush? recordingBrush)
         {
             if (!Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(() => AddRecordData(entity, startUnixTimeMS, endUnixTimeMS, recordingType));
+                Dispatcher.BeginInvoke(() => AddRecordData(entity, startUnixTimeMS, endUnixTimeMS, recordingType, recordingBrush));
                 return;
             }
-            xTimelineCanvas.AddRecordData(entity, startUnixTimeMS, endUnixTimeMS, recordingType);
+            xTimelineCanvas.AddRecordData(entity, startUnixTimeMS, endUnixTimeMS, recordingType, recordingBrush);
+        }
+
+        public void AddEventData(IEntityIdentity entity, long startUnixTimeMS, long endUnixTimeMS, string eventType, Brush? eventColor, int mergeEventCount)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(() => AddEventData(entity, startUnixTimeMS, endUnixTimeMS, eventType, eventColor, mergeEventCount));
+                return;
+            }
+            xTimelineCanvas.AddEventData(entity, startUnixTimeMS, endUnixTimeMS, eventType, eventColor, mergeEventCount);
         }
 
         public void AddTimelineItem(IEntityIdentity entity)
@@ -279,16 +292,6 @@ namespace OPNX.UI.WPF.Controls
                 return;
             }
             xTimelineCanvas.AddTimelineItem(entity);
-        }
-
-        public void AddEventData(IEntityIdentity entity, long startUnixTimeMS, long endUnixTimeMS, string eventType, SolidColorBrush eventColor, int mergeEventCount)
-        {
-            if (!Dispatcher.CheckAccess())
-            {
-                Dispatcher.BeginInvoke(() => AddEventData(entity, startUnixTimeMS, endUnixTimeMS, eventType, eventColor, mergeEventCount));
-                return;
-            }
-            xTimelineCanvas.AddEventData(entity, startUnixTimeMS, endUnixTimeMS, eventType, eventColor, mergeEventCount);
         }
 
         public PlaybackTimelineRecordData? GetRecordData(IEntityIdentity entity)
