@@ -332,7 +332,7 @@ namespace OPNX.UI.WPF.Controls
 
                 bool isSelected = ReferenceEquals(recordData, ParentTimelineControl.SelectedRecordData);
                 dc.DrawRectangle(
-                    isSelected ? ParentTimelineControl.SelectedTimelineRowBackground : ParentTimelineControl.TimelineRowBackground,
+                    ParentTimelineControl.TimelineRowBackground,
                     null,
                     new Rect(0, recordingBarTop, this.Width, ParentTimelineControl.RecordingBarHeight));
 
@@ -376,6 +376,33 @@ namespace OPNX.UI.WPF.Controls
                     {
                         geometry.Freeze();
                         dc.DrawGeometry(brush, null, geometry);
+                    }
+                }
+
+                if (isSelected)
+                {
+                    var selectionBrush = ParentTimelineControl.SelectedTimelineRowBackground;
+                    var selectionRect = new Rect(0, recordingBarTop, Width, ParentTimelineControl.RecordingBarHeight);
+                    dc.PushOpacity(0.35);
+                    dc.DrawRectangle(selectionBrush, null, selectionRect);
+                    dc.Pop();
+                    if (selectionRect.Width >= 1 && selectionRect.Height >= 1)
+                    {
+                        selectionRect.Inflate(-0.5, -0.5);
+                        dc.DrawRectangle(null, new Pen(selectionBrush, 1), selectionRect);
+                    }
+                }
+
+                if (ParentTimelineControl.SelectedEventInfo is { } selectedEvent && recordData.EventInfos.Contains(selectedEvent))
+                {
+                    Rect selectedRect = GetEventRect(selectedEvent, recordingBarTop);
+                    selectedRect.Intersect(new Rect(0, recordingBarTop, Width, ParentTimelineControl.RecordingBarHeight));
+                    if (!selectedRect.IsEmpty)
+                    {
+                        dc.PushClip(new RectangleGeometry(new Rect(0, recordingBarTop, Width, ParentTimelineControl.RecordingBarHeight)));
+                        if (selectedRect.Width > 2 && selectedRect.Height > 2) selectedRect.Inflate(-1, -1);
+                        dc.DrawRectangle(null, new Pen(ParentTimelineControl.Foreground, 2), selectedRect);
+                        dc.Pop();
                     }
                 }
 

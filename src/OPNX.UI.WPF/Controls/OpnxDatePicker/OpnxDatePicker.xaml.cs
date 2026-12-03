@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -50,6 +50,12 @@ namespace OPNX.UI.WPF.Controls
             nameof(IsCompact), typeof(bool), typeof(OpnxDatePicker), new PropertyMetadata(false));
 
         public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
+
+        public static readonly DependencyProperty CalendarButtonMarginProperty = DependencyProperty.Register(
+            nameof(CalendarButtonMargin),
+            typeof(Thickness?),
+            typeof(OpnxDatePicker),
+            new PropertyMetadata(null));
 
         public static readonly DependencyProperty CalendarButtonContentProperty = DependencyProperty.Register(
             nameof(CalendarButtonContent),
@@ -115,6 +121,13 @@ namespace OPNX.UI.WPF.Controls
         {
             get => (bool)GetValue(StaysOpenProperty);
             set => SetValue(StaysOpenProperty, value);
+        }
+
+        /// <summary>Overrides the calendar icon margin; null retains the normal/compact default.</summary>
+        public Thickness? CalendarButtonMargin
+        {
+            get => (Thickness?)GetValue(CalendarButtonMarginProperty);
+            set => SetValue(CalendarButtonMarginProperty, value);
         }
 
         public object? CalendarButtonContent

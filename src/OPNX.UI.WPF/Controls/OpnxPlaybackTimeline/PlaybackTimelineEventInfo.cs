@@ -10,6 +10,7 @@ namespace OPNX.UI.WPF.Controls
         string eventDescription,
         int mergeEventCount = 1)
     {
+        #region Properties
         public long StartTimeUnixMS { get; set; } = startTimeUnixMS;
         public long EndTimeUnixMS { get; set; } = endTimeUnixMS;
         public string EventType { get; set; } = eventType;
@@ -19,8 +20,11 @@ namespace OPNX.UI.WPF.Controls
 
         public object? Tag { get; set; }
 
+        public bool IsSelectable { get; set; }
+
         public int DrawWidth { get; set; } = 1;
         public int DrawHeightGap { get; set; } = 0;
+        #endregion
     }
 }
 

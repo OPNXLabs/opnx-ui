@@ -35,7 +35,7 @@ OPNX.UI is the reusable .NET UI foundation for OPNX video clients. The current i
 
 OPNX.UI packages difficult, domain-specific controls that are commonly rebuilt inside each VMS or NVR product:
 
-- **Direct3D video presentation for WPF** — `OpnxImage` integrates Direct3D 9 surfaces through `D3DImage` for hardware-oriented frame presentation, with a double-buffered `WriteableBitmap` path for environments such as remote sessions.
+- **Direct3D video presentation for WPF** — `OpnxImage` supports Direct3D-based video presentation with a fallback for environments such as remote sessions.
 - **A real playback timeline** — `OpnxPlaybackTimeline` presents recording ranges and event data across multiple channels, supports time-range navigation and selection, and exposes styling and layout controls for review applications.
 - **Operational multi-view, not a uniform grid** — `OpnxMultiView` supports configurable and irregular cell layouts, split/merge-style layout operations, cell selection, zoom/full-screen flows, synchronized layout state, thumbnails, and Drag-and-drop content placement.
 - **Reusable 2D floor-plan editing** — `Opnx2DMapControl` draws embedded backgrounds, shapes, images, text and point-by-point polylines with SkiaSharp, with editing and read-only modes.
@@ -67,7 +67,7 @@ GIS provider adapters and their browser runtimes belong to the OPNX.V applicatio
 
 ### Direct3D Video Presentation
 
-`OpnxImage` does not depend on repeatedly copying bitmaps into a standard WPF `Image`. It connects a Direct3D 9 surface to WPF through `D3DImage`, separating the continuously updated video surface from WPF layout in multi-channel live views. A double-buffered `WriteableBitmap` path is available for environments such as remote sessions where the Direct3D path cannot be used.
+`OpnxImage` supports Direct3D-based multi-channel video presentation, with a fallback path for remote-session environments.
 
 Frame decoding, conversion, and ownership remain in the OPNX.Lib media layer, while OPNX.UI focuses on presentation surfaces and WPF composition. The same rendering control can therefore be reused for live, playback, thumbnail, and analytics-result views.
 
@@ -89,7 +89,7 @@ Frame decoding, conversion, and ownership remain in the OPNX.Lib media layer, wh
 
 Layout and cell state remain in dedicated models, allowing applications to change views or persist user layouts without rebuilding the screen. The control can serve live monitoring, playback review, event walls, and multi-output workspaces.
 
-Tile borders are arranged without doubling the shared edge between adjacent cells, so internal and outer lines use the configured thickness consistently. Setting `ShowOuterBorder="False"` hides only the outside edge; cell-selection and mouse-over outlines remain visible.
+Use `CellBorderBrush` and `CellBorderThickness` to style boundaries. `ShowOuterBorder="False"` hides only the outside edge; cell-selection and mouse-over highlights remain visible.
 
 ```xml
 <opnx:OpnxMultiView Background="#080B10"
@@ -98,7 +98,7 @@ Tile borders are arranged without doubling the shared edge between adjacent cell
                     ShowOuterBorder="False" />
 ```
 
-Boundary resizing is enabled by default, with a minimum tile width and height of 48 device-independent units. Connected boundaries move together, including merged-tile layouts; completed changes update layout synchronization. Set `IsBoundaryResizeEnabled="False"` to disable resizing.
+Use `IsBoundaryResizeEnabled` to enable boundary resizing and `MinimumCellSize` to set the minimum tile dimensions. Connected boundaries can be resized together, including merged-tile layouts.
 
 Call `DetachCellElementAsync` on the UI thread and check its Boolean result before rehosting an element. On success, it detaches the element and its size bindings without disposing it or raising the removal event. A zoomed view is restored first; detachment can return `false` while zoom transitions or a held zoom prevent it. Applications manage the detached element's new host and eventual disposal. Separate-window creation and reattachment are application responsibilities.
 
@@ -107,7 +107,8 @@ Call `DetachCellElementAsync` on the UI thread and check its Boolean result befo
 `OpnxPlaybackTimeline` is a review control for navigating recording ranges and events from multiple channels on one time axis rather than a simple slider.
 
 - Per-channel recording start/end ranges
-- `AddRecordData` and `AddEventData` accept per-range brushes directly. Recording ranges merge for the same brush instance. Event entries stay separate; consecutive same-brush overlays are drawn as one nonzero-fill geometry, retaining original hit-test data.
+- `AddRecordData` and `AddEventData` accept recording/event ranges and brushes. Recording ranges merge for the same brush instance; events remain individually selectable items.
+- Timeline events may opt into individual selection with `IsSelectable` and `SelectedEventInfo`, independently of camera-row selection. Event descriptions appear as hover tooltips; right-click hit testing selects the target without requesting a seek.
 - Event type, color, description, and merge information
 - Navigation based on center time and visible time range
 - Range-change and visible-data request events
@@ -214,6 +215,8 @@ OPNX.UI.WPF is more than a collection of video surfaces. It provides a themed co
 
 `OpnxTimePicker` exposes a `TimeSpan`-based `SelectedTime` with `Minimum`/`Maximum` bounds. `OpnxDatePicker` controls date presentation through `DisplayFormat` and `CalendarButtonVisibility`. `OpnxRadioButton` joins the themed selection controls.
 
+`OpnxDatePicker.CalendarButtonMargin` configures calendar-icon spacing in normal or compact mode; `null` uses the control defaults.
+
 ComboBox separates main-control and dropdown-selection backgrounds; `DropDownItemForeground` and `DropDownItemSelectedForeground` configure normal/selected item text. Current source uses FFmpeg bindings `9.0.1.1`; native libraries must match the ABI and process architecture.
 
 ## Design Direction
@@ -240,7 +243,12 @@ Requirements: .NET 10 SDK and a Windows development environment with WPF support
 
 Release selects the optimized build configuration; the `-preview` version suffix keeps the package a prerelease. The package date defaults to the local build date. For repeatable packaging, pass `-p:PreviewDate=yyyyMMdd -p:PreviewRevision=1` with the intended date; use a higher revision for another package on that date. The revision is independent of the Lib package revision.
 
-The default `OpnxLibVersion` is currently `0.1.0-preview.20261119.1`. To validate a newer Lib package, add its folder as a local NuGet source, select its exact version through `-p:OpnxLibVersion=<version>`, and use the same value for restore and build/pack. Before publishing UI, update its default Lib reference to the validated version and check the generated `.nuspec` dependency. Dev-solution builds alone do not validate NuGet consumption.
+The default `OpnxLibVersion` is `0.1.0-preview.20261202.3`, currently a local validation package. Until it is published, prepare that Lib `.nupkg` in a local NuGet source before building. To select another validated version, pass `-p:OpnxLibVersion=<version>` consistently to restore, build and pack. Dev-solution builds alone do not validate NuGet consumption.
+
+```powershell
+dotnet restore OPNX.UI.slnx -p:Configuration=Debug -p:RestoreAdditionalProjectSources="<local-package-directory>"
+dotnet build OPNX.UI.slnx -c Debug --no-restore
+```
 
 After packaging, check that the archive includes both READMEs, `LICENSE.txt`, `LICENSE.ko.txt`, `THIRD-PARTY-NOTICES.md`, and the referenced third-party license files. README images use public absolute URLs supported by NuGet.org; publish the linked repository files before uploading the package and preview the README on NuGet.org.
 

@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -36,6 +37,11 @@ namespace OPNX.UI.WPF.Controls
 
 
         private readonly DispatcherTimer scrollTimer = new();
+        private readonly ToolTip eventToolTip = new()
+        {
+            Placement = PlacementMode.MousePoint, StaysOpen = true, IsHitTestVisible = false,
+            Content = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 480 }
+        };
 
         private bool isListBoxWheelHooked = false;
         private bool suppressSelectionChangedEvent = false;
@@ -58,6 +64,9 @@ namespace OPNX.UI.WPF.Controls
             this.xCanvasInner.MouseMove += HandleInnerCanvasMouseMove;
             this.xCanvasInner.MouseLeftButtonUp += HandleInnerCanvasMouseLeftButtonUp;
             this.xCanvasInner.MouseLeave += HandleInnerCanvasMouseLeave;
+            PreviewMouseRightButtonDown += HandleTimelineMouseRightButtonDown;
+            eventToolTip.PlacementTarget = xCanvasInner;
+            Unloaded += (_, _) => UpdateEventToolTip(null);
 
             this.xScrollViewer.PreviewMouseWheel += HandleTimelineMouseWheel;
 
@@ -164,6 +173,10 @@ namespace OPNX.UI.WPF.Controls
         public static readonly DependencyProperty RecordingBrushProperty = DependencyProperty.Register(nameof(RecordingBrush), typeof(Brush), typeof(OpnxPlaybackTimeline), new PropertyMetadata(new SolidColorBrush(Color.FromRgb(0xFF, 0xC0, 0x00)), OnTimelineAppearanceChanged));
         public static readonly DependencyProperty SelectedTimelineRowBackgroundProperty = DependencyProperty.Register(nameof(SelectedTimelineRowBackground), typeof(Brush), typeof(OpnxPlaybackTimeline), new PropertyMetadata(new SolidColorBrush(Color.FromRgb(0x73, 0xB2, 0xF2)), OnTimelineAppearanceChanged));
 
+        public static readonly DependencyProperty SelectedEventInfoProperty = DependencyProperty.Register(
+            nameof(SelectedEventInfo), typeof(PlaybackTimelineEventInfo), typeof(OpnxPlaybackTimeline),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedEventInfoChanged));
+
         public static readonly DependencyProperty SelectedRecordDataProperty = DependencyProperty.Register(
             nameof(SelectedRecordData),
             typeof(PlaybackTimelineRecordData),
@@ -238,6 +251,12 @@ namespace OPNX.UI.WPF.Controls
         public Brush RecordingBrush { get => (Brush)GetValue(RecordingBrushProperty); set => SetValue(RecordingBrushProperty, value); }
         public Brush SelectedTimelineRowBackground { get => (Brush)GetValue(SelectedTimelineRowBackgroundProperty); set => SetValue(SelectedTimelineRowBackgroundProperty, value); }
 
+        public PlaybackTimelineEventInfo? SelectedEventInfo
+        {
+            get => (PlaybackTimelineEventInfo?)GetValue(SelectedEventInfoProperty);
+            set => SetValue(SelectedEventInfoProperty, value);
+        }
+
         public PlaybackTimelineRecordData? SelectedRecordData
         {
             get => (PlaybackTimelineRecordData?)GetValue(SelectedRecordDataProperty);
@@ -252,6 +271,12 @@ namespace OPNX.UI.WPF.Controls
         #endregion
 
         #region Public Methods
+        public PlaybackTimelineHitResult? HitTestTimeline(Point point)
+        {
+            Point local = TranslatePoint(point, xTimelineCanvas);
+            return new Rect(xTimelineCanvas.RenderSize).Contains(local) ? xTimelineCanvas.HitTestTimeline(local) : null;
+        }
+
         public void UpdateTimeline(long elapsedMilliseconds)
         {
             // User interaction owns the center time while dragging, so playback updates must not compete with it.
@@ -479,12 +504,22 @@ namespace OPNX.UI.WPF.Controls
                 control.xTimelineCanvas.InvalidateVisual();
         }
 
+        private static void OnSelectedEventInfoChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (OpnxPlaybackTimeline)d;
+            if (e.NewValue is null && ReferenceEquals(control.SelectedTimelineItem?.EventInfo, e.OldValue))
+                control.SelectedTimelineItem = control.SelectedRecordData is { } row
+                    ? new PlaybackTimelineHitResult { HitType = PlaybackTimelineHitType.Entity, RecordData = row } : null;
+            control.xTimelineCanvas.InvalidateVisual();
+        }
+
         private static void OnSelectedRecordDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not OpnxPlaybackTimeline control)
                 return;
 
             var selectedRecordData = e.NewValue as PlaybackTimelineRecordData;
+            control.SetCurrentValue(SelectedEventInfoProperty, null);
             control.SelectedTimelineItem = selectedRecordData == null
                 ? null
                 : new PlaybackTimelineHitResult
@@ -520,6 +555,7 @@ namespace OPNX.UI.WPF.Controls
                 }
             }
 
+            SetCurrentValue(SelectedEventInfoProperty, hitResult?.EventInfo is { IsSelectable: true } selectedEvent ? selectedEvent : null);
             SelectedTimelineItem = hitResult;
             xTimelineCanvas.InvalidateVisual();
             SelectionChanged?.Invoke(this, new PlaybackTimelineSelectionChangedEventArgs
@@ -674,8 +710,15 @@ namespace OPNX.UI.WPF.Controls
 
         }
 
+        private void HandleTimelineMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            UpdateEventToolTip(null);
+            SelectTimelineItem(HitTestTimeline(e.GetPosition(this)));
+        }
+
         private void HandleInnerCanvasMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            UpdateEventToolTip(null);
             if (!this.xCanvasInner.IsMouseCaptured)
                 this.xCanvasInner.CaptureMouse();
 
@@ -688,6 +731,28 @@ namespace OPNX.UI.WPF.Controls
         private void HandleInnerCanvasMouseLeave(object sender, MouseEventArgs e)
         {
             this.xGridEventInfo.Visibility = System.Windows.Visibility.Collapsed;
+            UpdateEventToolTip(null);
+        }
+
+        private void UpdateEventToolTip(PlaybackTimelineEventInfo? item)
+        {
+            if (item is null || !IsVisible)
+            {
+                eventToolTip.IsOpen = false;
+                eventToolTip.Tag = null;
+                return;
+            }
+            string text = string.IsNullOrWhiteSpace(item.EventDescription) ? item.EventType : item.EventDescription;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                eventToolTip.IsOpen = false;
+                eventToolTip.Tag = null;
+                return;
+            }
+            if (!ReferenceEquals(eventToolTip.Tag, item)) eventToolTip.IsOpen = false;
+            ((TextBlock)eventToolTip.Content).Text = text;
+            eventToolTip.Tag = item;
+            eventToolTip.IsOpen = true;
         }
 
         private void HandleInnerCanvasMouseMove(object sender, MouseEventArgs e)
@@ -696,8 +761,11 @@ namespace OPNX.UI.WPF.Controls
 
             if (!this.isMouseDown)
             {
+                var hit = xTimelineCanvas.HitTestTimeline(e.GetPosition(xTimelineCanvas));
+                UpdateEventToolTip(hit?.EventInfo);
                 return;
             }
+            UpdateEventToolTip(null);
 
             Point currentPoint = e.GetPosition(this.xCanvasInner);
             if (!isMouseDrag &&
@@ -743,6 +811,7 @@ namespace OPNX.UI.WPF.Controls
             {
                 Point hitPoint = e.GetPosition(xTimelineCanvas);
                 SelectTimelineItem(xTimelineCanvas.HitTestTimeline(hitPoint));
+                if (SelectedEventInfo is not null) return;
             }
 
             OnRequestTimeline();

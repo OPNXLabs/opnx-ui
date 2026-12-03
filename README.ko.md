@@ -35,7 +35,7 @@ OPNX.UI는 OPNX 영상 클라이언트를 위한 재사용 가능한 .NET UI 기
 
 OPNX.UI는 VMS나 NVR 제품마다 반복해서 개발되는 어렵고 도메인 특화된 Control을 재사용 가능한 형태로 제공합니다.
 
-- **WPF를 위한 Direct3D 영상 표시** — `OpnxImage`는 `D3DImage`를 통해 Direct3D 9 Surface를 WPF에 통합하며, 원격 세션 같은 환경을 위한 `WriteableBitmap` 이중 Buffer 경로도 제공합니다.
+- **WPF용 Direct3D 영상 표시** — `OpnxImage`는 Direct3D 기반 영상 표시와 원격 세션 대응 경로를 제공합니다.
 - **실제 운영을 위한 Playback Timeline** — `OpnxPlaybackTimeline`은 여러 채널의 녹화 구간과 Event 데이터를 표시하고, 시간 범위 이동·선택과 Review 화면에 필요한 Style·Layout 설정을 제공합니다.
 - **단순 균등 Grid가 아닌 운영용 MultiView** — `OpnxMultiView`는 정형·비정형 Cell Layout, 분할·병합형 Layout 동작, Cell 선택, 확대·전체 화면 흐름, Layout 상태 동기화, Thumbnail 및 Drag-and-drop 배치를 지원합니다.
 - **재사용 가능한 2D 도면 편집** — `Opnx2DMapControl`은 SkiaSharp로 내장 배경·도형·이미지·문자·점 지정 폴리라인을 표시하며 편집 모드와 읽기 전용 모드를 제공합니다.
@@ -67,7 +67,7 @@ GIS 공급자 어댑터와 브라우저 런타임은 OPNX.V 애플리케이션 �
 
 ### Direct3D 기반 고속 영상 표시
 
-`OpnxImage`는 일반 WPF `Image`에 Bitmap을 반복 복사하는 표시 방식이 아니라 Direct3D 9 Surface를 `D3DImage`와 연결하는 영상 렌더링 경로를 제공합니다. 다채널 Live View처럼 지속적으로 Frame이 갱신되는 화면에서 WPF Layout과 영상 Surface를 분리하고, 원격 세션처럼 Direct3D 경로를 사용할 수 없는 환경에서는 `WriteableBitmap` 이중 Buffer 경로로 전환할 수 있습니다.
+`OpnxImage`는 Direct3D 기반 다채널 영상 표시를 지원하며 원격 세션 환경을 위한 대체 표시 경로도 제공합니다.
 
 영상 Frame의 Decode·변환·수명주기는 OPNX.Lib Media 계층에 두고 OPNX.UI는 표시 Surface와 UI 합성에 집중하므로, 동일한 렌더링 Control을 Live, Playback, Thumbnail 및 분석 결과 화면에 재사용할 수 있습니다.
 
@@ -89,7 +89,7 @@ GIS 공급자 어댑터와 브라우저 런타임은 OPNX.V 애플리케이션 �
 
 Layout과 Cell 상태가 별도 모델로 유지되므로 화면을 다시 만들지 않고 View 구성을 변경하거나 사용자 Layout을 저장할 수 있습니다. Live Monitor뿐 아니라 Playback Review, Event Wall 및 다중 출력 화면의 기반으로 사용할 수 있습니다.
 
-타일 Border는 인접 Cell이 공유하는 경계가 중복되지 않도록 배치되므로 내부와 외부 선이 동일한 설정 두께로 표시됩니다. `ShowOuterBorder="False"`로 외곽선만 숨겨도 Cell 선택과 MouseOver 강조선은 유지됩니다.
+`CellBorderBrush`와 `CellBorderThickness`로 경계선을 꾸미고 `ShowOuterBorder="False"`로 외곽선만 숨길 수 있습니다. Cell 선택과 MouseOver 강조는 유지됩니다.
 
 ```xml
 <opnx:OpnxMultiView Background="#080B10"
@@ -98,7 +98,7 @@ Layout과 Cell 상태가 별도 모델로 유지되므로 화면을 다시 만�
                     ShowOuterBorder="False" />
 ```
 
-경계선 크기 조절은 기본적으로 활성화되며 타일 최소 너비·높이는 48 DIP입니다. 병합 타일을 포함한 Layout에서 연결된 경계선을 함께 이동하고 완료된 변경은 Layout 동기화에 반영합니다. `IsBoundaryResizeEnabled="False"`로 크기 조절을 비활성화할 수 있습니다.
+`IsBoundaryResizeEnabled`로 경계선 크기 조절을 켜거나 끄고 `MinimumCellSize`로 타일 최소 크기를 지정할 수 있습니다. 병합 타일을 포함한 연결 경계선도 함께 조절합니다.
 
 `DetachCellElementAsync`는 UI 스레드에서 호출하고 반환값을 확인한 뒤 요소를 다른 Host에 배치합니다. 성공 시 요소를 Dispose하거나 제거 이벤트를 발생시키지 않고 셀에서 분리하며 크기 Binding을 해제합니다. 확대된 View는 먼저 복원하며 확대 전환 중이거나 고정된 확대 상태 등에서는 `false`를 반환할 수 있습니다. 분리한 요소의 새 Host와 최종 Dispose는 애플리케이션에서 관리합니다. 별도 창 생성과 재결합 흐름은 애플리케이션의 역할입니다.
 
@@ -107,7 +107,8 @@ Layout과 Cell 상태가 별도 모델로 유지되므로 화면을 다시 만�
 `OpnxPlaybackTimeline`은 단순 Slider가 아니라 여러 채널의 녹화 구간과 Event를 하나의 시간 축에서 탐색하기 위한 Review Control입니다.
 
 - 채널별 녹화 시작·종료 구간 표시
-- `AddRecordData`와 `AddEventData`에 구간별 브러시를 직접 전달합니다. 녹화 구간은 같은 브러시 인스턴스끼리 병합합니다. 이벤트 원본은 개별 보관하고 연속된 같은 브러시 구간은 그릴 때 하나의 도형으로 채워 겹침을 처리하며 클릭 판정은 원본을 사용합니다.
+- `AddRecordData`·`AddEventData`로 녹화·이벤트 구간과 브러시를 지정합니다. 같은 브러시 인스턴스의 녹화 범위는 병합하고 이벤트는 개별 선택 가능한 항목으로 유지합니다.
+- 타임라인 이벤트는 `IsSelectable`·`SelectedEventInfo`로 카메라 행과 별도의 개별 선택을 사용할 수 있습니다. 호버 시 이벤트 설명을 툴팁으로 표시하고 우클릭 판정은 Seek 요청 없이 대상을 선택합니다.
 - Event 종류, 색상, 설명 및 병합 정보 표시
 - Center Time과 Visible Time Range 기반 탐색
 - 시간 범위 변경과 필요한 데이터 요청 Event
@@ -214,6 +215,8 @@ OPNX.UI.WPF는 영상 Surface만 제공하는 Library가 아닙니다. 로그인
 
 `OpnxTimePicker`는 `TimeSpan` 기반 `SelectedTime`과 `Minimum`·`Maximum` 범위를 제공합니다. `OpnxDatePicker`는 `DisplayFormat`, `CalendarButtonVisibility`로 날짜 표시를 구성합니다. `OpnxRadioButton`도 공통 Theme을 사용하는 선택 컨트롤에 포함됩니다.
 
+`OpnxDatePicker.CalendarButtonMargin`으로 일반·compact 모드의 달력 아이콘 여백을 지정할 수 있습니다. `null`은 컨트롤 기본 여백을 사용합니다.
+
 ComboBox는 본문과 DropDown 선택 Background를 독립적으로 제어하고 `DropDownItemForeground`, `DropDownItemSelectedForeground`로 항목의 일반·선택 문자색을 지정할 수 있습니다. 현재 소스의 FFmpeg 바인딩은 `9.0.1.1`이며 실행 시 네이티브 라이브러리의 ABI와 아키텍처를 맞춰야 합니다.
 
 ## 설계 방향
@@ -240,7 +243,12 @@ dotnet pack .\src\OPNX.UI.WPF\OPNX.UI.WPF.csproj -c Release -p:Platform=x64
 
 Release는 최적화 빌드 구성이며 버전의 `-preview` 접미사는 패키지를 사전 릴리스로 유지합니다. 패키지 날짜 기본값은 로컬 빌드 날짜입니다. 패키징 버전을 고정하려면 `-p:PreviewDate=yyyyMMdd -p:PreviewRevision=1`에 실제 날짜를 지정하고, 같은 날짜에 다른 패키지를 게시할 때는 Revision을 올립니다. UI의 Revision은 Lib 패키지의 Revision과 별개입니다.
 
-현재 `OpnxLibVersion` 기본값은 `0.1.0-preview.20261119.1`입니다. 새 Lib 패키지를 검증하려면 패키지 폴더를 로컬 NuGet Source로 추가하고 `-p:OpnxLibVersion=<version>`으로 정확한 버전을 지정하며 Restore와 Build·Pack에 같은 값을 사용합니다. UI 게시 전에는 기본 Lib 참조도 검증한 버전으로 갱신하고 생성된 `.nuspec`의 의존성을 확인합니다. Dev 솔루션 빌드만으로는 NuGet 소비 경로를 검증할 수 없습니다.
+기본 `OpnxLibVersion`은 `0.1.0-preview.20261202.3`입니다. 이 버전은 현재 로컬 검증 패키지로, 게시 전에는 같은 버전의 Lib `.nupkg`를 로컬 NuGet 소스에 준비해야 합니다. 다른 검증 버전은 `-p:OpnxLibVersion=<version>`으로 지정하되 복원·빌드·패키징에 같은 값을 사용하십시오. Dev 솔루션 빌드만으로는 NuGet 사용 경로를 검증하지 못합니다.
+
+```powershell
+dotnet restore OPNX.UI.slnx -p:Configuration=Debug -p:RestoreAdditionalProjectSources="<local-package-directory>"
+dotnet build OPNX.UI.slnx -c Debug --no-restore
+```
 
 패키징 후에는 두 README, `LICENSE.txt`, `LICENSE.ko.txt`, `THIRD-PARTY-NOTICES.md`와 참조한 서드파티 라이선스 파일이 포함됐는지 확인합니다. README 이미지는 NuGet.org가 지원하는 공개 절대 URL을 사용하며, 패키지 업로드 전에 연결된 저장소 파일을 공개하고 NuGet.org의 README 미리보기를 확인합니다.
 
