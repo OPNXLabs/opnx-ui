@@ -1,8 +1,8 @@
 using OPNX.UI.WPF.Utilities;
-using System.Windows.Controls.Primitives;
-using System.Windows.Media;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace OPNX.UI.WPF.Controls
 {

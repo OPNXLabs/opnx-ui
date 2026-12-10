@@ -30,6 +30,7 @@ namespace OPNX.UI.WPF.Controls
         #region Fields
 
 
+        private PlaybackTimelineThumbnailPreviewChangedEventArgs? thumbnailPreview;
         private bool isMouseDown = false;
         private bool isMouseDrag = false;
         private Point clickPoint = new(0, 0);
@@ -39,7 +40,9 @@ namespace OPNX.UI.WPF.Controls
         private readonly DispatcherTimer scrollTimer = new();
         private readonly ToolTip eventToolTip = new()
         {
-            Placement = PlacementMode.MousePoint, StaysOpen = true, IsHitTestVisible = false,
+            Placement = PlacementMode.MousePoint,
+            StaysOpen = true,
+            IsHitTestVisible = false,
             Content = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 480 }
         };
 
@@ -66,7 +69,12 @@ namespace OPNX.UI.WPF.Controls
             this.xCanvasInner.MouseLeave += HandleInnerCanvasMouseLeave;
             PreviewMouseRightButtonDown += HandleTimelineMouseRightButtonDown;
             eventToolTip.PlacementTarget = xCanvasInner;
-            Unloaded += (_, _) => UpdateEventToolTip(null);
+            thumbnailPopup.CustomPopupPlacementCallback = (popupSize, targetSize, offset) =>
+            [
+                new(new Point(-popupSize.Width / 2, -popupSize.Height - 10), PopupPrimaryAxis.Horizontal),
+                new(new Point(-popupSize.Width / 2, 10), PopupPrimaryAxis.Horizontal)
+            ];
+            Unloaded += (_, _) => { CloseThumbnailPreview(); UpdateEventToolTip(null); };
 
             this.xScrollViewer.PreviewMouseWheel += HandleTimelineMouseWheel;
 
@@ -189,6 +197,7 @@ namespace OPNX.UI.WPF.Controls
         public event PlaybackTimelineRangeChangedEventHandler? TimeRangeChanged;
         public event PlaybackTimelineRequestEventHandler? RequestTimeline;
         public event EventHandler<PlaybackTimelineSelectionChangedEventArgs>? SelectionChanged;
+        public event EventHandler<PlaybackTimelineThumbnailPreviewChangedEventArgs>? ThumbnailPreviewChanged;
         #endregion
 
         #region Properties
@@ -262,6 +271,25 @@ namespace OPNX.UI.WPF.Controls
             get => (PlaybackTimelineRecordData?)GetValue(SelectedRecordDataProperty);
             set => SetValue(SelectedRecordDataProperty, value);
         }
+
+        public bool IsThumbnailPreviewEnabled
+        {
+            get => (bool)GetValue(IsThumbnailPreviewEnabledProperty);
+            set => SetValue(IsThumbnailPreviewEnabledProperty, value);
+        }
+
+        public static readonly DependencyProperty IsThumbnailPreviewEnabledProperty =
+            DependencyProperty.Register(nameof(IsThumbnailPreviewEnabled), typeof(bool), typeof(OpnxPlaybackTimeline),
+                new PropertyMetadata(false, (d, _) => ((OpnxPlaybackTimeline)d).CloseThumbnailPreview()));
+
+        public ImageSource? ThumbnailSource
+        {
+            get => (ImageSource?)GetValue(ThumbnailSourceProperty);
+            set => SetValue(ThumbnailSourceProperty, value);
+        }
+
+        public static readonly DependencyProperty ThumbnailSourceProperty =
+            DependencyProperty.Register(nameof(ThumbnailSource), typeof(ImageSource), typeof(OpnxPlaybackTimeline));
 
         public PlaybackTimelineHitResult? SelectedTimelineItem { get; private set; }
 
@@ -397,6 +425,7 @@ namespace OPNX.UI.WPF.Controls
                 control.RedrawTimelineUI();
 
                 control.Dispatcher.Invoke(() => control.xTimelineCanvas.InvalidateVisual());
+                if (control.thumbnailPopup.IsOpen) control.UpdateHoverPreview();
             }
         }
 
@@ -466,6 +495,7 @@ namespace OPNX.UI.WPF.Controls
                 });
 
                 control.UpdateSelectedTimeRangeItem(newTimeRange);
+                if (control.thumbnailPopup.IsOpen) control.UpdateHoverPreview();
             }
         }
 
@@ -712,12 +742,14 @@ namespace OPNX.UI.WPF.Controls
 
         private void HandleTimelineMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
+            CloseThumbnailPreview();
             UpdateEventToolTip(null);
             SelectTimelineItem(HitTestTimeline(e.GetPosition(this)));
         }
 
         private void HandleInnerCanvasMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            CloseThumbnailPreview();
             UpdateEventToolTip(null);
             if (!this.xCanvasInner.IsMouseCaptured)
                 this.xCanvasInner.CaptureMouse();
@@ -731,6 +763,7 @@ namespace OPNX.UI.WPF.Controls
         private void HandleInnerCanvasMouseLeave(object sender, MouseEventArgs e)
         {
             this.xGridEventInfo.Visibility = System.Windows.Visibility.Collapsed;
+            CloseThumbnailPreview();
             UpdateEventToolTip(null);
         }
 
@@ -755,16 +788,58 @@ namespace OPNX.UI.WPF.Controls
             eventToolTip.IsOpen = true;
         }
 
+        private void CloseThumbnailPreview()
+        {
+            thumbnailPopup.IsOpen = false;
+            if (thumbnailPreview is null) return;
+            thumbnailPreview = null;
+            SetCurrentValue(ThumbnailSourceProperty, null);
+            ThumbnailPreviewChanged?.Invoke(this, new PlaybackTimelineThumbnailPreviewChangedEventArgs());
+        }
+
+        private void UpdateHoverPreview()
+        {
+            var hit = xTimelineCanvas.HitTestTimeline(Mouse.GetPosition(xTimelineCanvas));
+            Point point = Mouse.GetPosition(xCanvasInner);
+            long time = VisibleTimeRangeMS > 0 && xTimeLineGrid.ActualWidth > 0
+                ? CenterTimeUnixMS + (long)((point.X / xTimeLineGrid.ActualWidth - 0.5) * VisibleTimeRangeMS)
+                : CenterTimeUnixMS;
+            bool hasRecording = IsThumbnailPreviewEnabled && hit?.HitType is PlaybackTimelineHitType.Recording or PlaybackTimelineHitType.Event &&
+                hit.RecordData?.RecordInfos.Any(record => record.StartTimeUnixMS <= time && time <= record.EndTimeUnixMS) == true;
+            bool showThumbnail = IsThumbnailPreviewEnabled && hasRecording && IsVisible && ContextMenu?.IsOpen != true && Mouse.RightButton == MouseButtonState.Released;
+            if (showThumbnail)
+            {
+                thumbnailEntity.Text = hit!.RecordData!.Entity.DisplayText;
+                thumbnailDescription.Text = hit.EventInfo?.EventDescription;
+                thumbnailDescription.Visibility = string.IsNullOrWhiteSpace(thumbnailDescription.Text) ? Visibility.Collapsed : Visibility.Visible;
+                thumbnailTime.Text = DateTimeOffset.FromUnixTimeMilliseconds(time).LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.CurrentCulture);
+                thumbnailPopup.PlacementRectangle = new Rect(point, new Size(0, 0));
+                thumbnailPopup.IsOpen = true;
+                UpdateEventToolTip(null);
+                if (thumbnailPreview?.Entity?.ID != hit.RecordData.Entity.ID || thumbnailPreview.TimeUnixMS != time)
+                {
+                    SetCurrentValue(ThumbnailSourceProperty, null);
+                    thumbnailPreview = new PlaybackTimelineThumbnailPreviewChangedEventArgs { Entity = hit.RecordData.Entity, TimeUnixMS = time };
+                    ThumbnailPreviewChanged?.Invoke(this, thumbnailPreview);
+                }
+            }
+            else
+            {
+                CloseThumbnailPreview();
+                UpdateEventToolTip(hit?.EventInfo);
+            }
+        }
+
         private void HandleInnerCanvasMouseMove(object sender, MouseEventArgs e)
         {
             e.Handled = true;
 
             if (!this.isMouseDown)
             {
-                var hit = xTimelineCanvas.HitTestTimeline(e.GetPosition(xTimelineCanvas));
-                UpdateEventToolTip(hit?.EventInfo);
+                UpdateHoverPreview();
                 return;
             }
+            CloseThumbnailPreview();
             UpdateEventToolTip(null);
 
             Point currentPoint = e.GetPosition(this.xCanvasInner);

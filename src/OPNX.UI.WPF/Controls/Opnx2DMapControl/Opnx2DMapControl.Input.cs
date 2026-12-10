@@ -1,6 +1,5 @@
 ﻿using System.Windows;
 using System.Windows.Input;
-using SkiaSharp;
 
 namespace OPNX.UI.WPF.Controls;
 
@@ -67,8 +66,14 @@ public sealed partial class Opnx2DMapControl
         double width = Math.Max(1, points.Max(p => p.X) - x), height = Math.Max(1, points.Max(p => p.Y) - y);
         var item = new Map2DItem
         {
-            Kind = Map2DItemKind.Polyline, X = x, Y = y, Width = width, Height = height,
-            Fill = "#00000000", Stroke = "#087FBC", StrokeWidth = 2,
+            Kind = Map2DItemKind.Polyline,
+            X = x,
+            Y = y,
+            Width = width,
+            Height = height,
+            Fill = "#00000000",
+            Stroke = "#087FBC",
+            StrokeWidth = 2,
             Points = points.Select(p => new Map2DPoint((p.X - x) / width, (p.Y - y) / height)).ToArray()
         };
         AddItem(item);
@@ -354,8 +359,11 @@ public sealed partial class Opnx2DMapControl
         else if (IsEditMode && SelectedItem is { IsLocked: false } && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
         {
             double step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
-            UpdateSelected(item => { item.X += e.Key == Key.Left ? -step : e.Key == Key.Right ? step : 0;
-                item.Y += e.Key == Key.Up ? -step : e.Key == Key.Down ? step : 0; });
+            UpdateSelected(item =>
+            {
+                item.X += e.Key == Key.Left ? -step : e.Key == Key.Right ? step : 0;
+                item.Y += e.Key == Key.Up ? -step : e.Key == Key.Down ? step : 0;
+            });
             e.Handled = true;
         }
     }

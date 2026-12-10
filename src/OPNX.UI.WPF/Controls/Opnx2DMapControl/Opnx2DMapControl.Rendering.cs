@@ -1,7 +1,7 @@
-﻿using System.Windows;
+﻿using SkiaSharp;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using SkiaSharp;
 
 namespace OPNX.UI.WPF.Controls;
 
@@ -53,8 +53,14 @@ public sealed partial class Opnx2DMapControl
     private void DrawPolylinePreview(SKCanvas canvas)
     {
         if (!IsDrawingPolyline || _polylinePoints.Count == 0) return;
-        using var stroke = new SKPaint { Color = SKColor.Parse("#087FBC"), IsAntialias = true,
-            Style = SKPaintStyle.Stroke, StrokeWidth = (float)(2 / _zoom), StrokeCap = SKStrokeCap.Round };
+        using var stroke = new SKPaint
+        {
+            Color = SKColor.Parse("#087FBC"),
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = (float)(2 / _zoom),
+            StrokeCap = SKStrokeCap.Round
+        };
         using var builder = new SKPathBuilder();
         builder.MoveTo((float)_polylinePoints[0].X, (float)_polylinePoints[0].Y);
         foreach (var point in _polylinePoints.Skip(1)) builder.LineTo((float)point.X, (float)point.Y);
@@ -87,8 +93,13 @@ public sealed partial class Opnx2DMapControl
             SKColor.TryParse(item.Fill, out var fillColor);
             SKColor.TryParse(item.Stroke, out var strokeColor);
             using var fill = new SKPaint { IsAntialias = true, Color = fillColor.WithAlpha((byte)(fillColor.Alpha * alpha)) };
-            using var stroke = new SKPaint { IsAntialias = true, Color = strokeColor.WithAlpha((byte)(strokeColor.Alpha * alpha)),
-                Style = SKPaintStyle.Stroke, StrokeWidth = (float)Math.Max(0, item.StrokeWidth) };
+            using var stroke = new SKPaint
+            {
+                IsAntialias = true,
+                Color = strokeColor.WithAlpha((byte)(strokeColor.Alpha * alpha)),
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = (float)Math.Max(0, item.StrokeWidth)
+            };
             var rect = new SKRect(0, 0, (float)item.Width, (float)item.Height);
             switch (item.Kind)
             {
