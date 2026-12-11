@@ -119,6 +119,8 @@ Call `DetachCellElementAsync` on the UI thread and check its Boolean result befo
 
 The control does not need to own an entire recording history. It can request data for the currently visible time range, making it suitable for long-duration archives and multi-channel review workflows.
 
+Enable `IsThumbnailPreviewEnabled` to open a preview by clicking a recorded area. Horizontal movement within the same camera row updates the preview; dragging, leaving the timeline or moving to another row closes it. Handle `ThumbnailPreviewChanged` to request the image for the supplied entity and time, and assign the result to `ThumbnailSource` on the UI thread. `ThumbnailRequest` can hold application-defined request state to reject outdated results. The application supplies image retrieval and decoding; the control does not fetch video. Keep the current image while a replacement is pending and clear request state when the preview closes.
+
 ### 2D Map Editing And Display
 
 `Opnx2DMapControl` is self-contained under `Controls/Opnx2DMapControl`; it does not use GIS coordinates, a map provider, CEF or DevExpress. The application supplies device artwork and interprets optional `Map2DItem.DataKey` associations.

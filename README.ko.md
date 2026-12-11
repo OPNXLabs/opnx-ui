@@ -119,6 +119,8 @@ Layout과 Cell 상태가 별도 모델로 유지되므로 화면을 다시 만�
 
 Control이 모든 녹화 데이터를 소유하지 않고 현재 보이는 시간 범위를 기준으로 데이터를 요청할 수 있어, 장기간 녹화 기록과 다채널 Review 화면에도 적용할 수 있습니다.
 
+`IsThumbnailPreviewEnabled`를 켜면 녹화 구간 클릭으로 미리보기를 열 수 있습니다. 같은 카메라 행에서 좌우 이동하면 미리보기가 갱신되고 드래그·타임라인 이탈·다른 행 이동 시 닫힙니다. `ThumbnailPreviewChanged`에서 전달된 Entity와 시간으로 이미지를 요청하고 UI 스레드에서 `ThumbnailSource`에 결과를 지정합니다. `ThumbnailRequest`에는 애플리케이션의 요청 상태를 보관해 오래된 결과를 제외할 수 있습니다. 영상 조회와 디코딩은 애플리케이션이 담당하며 Control이 직접 영상을 가져오지 않습니다. 다음 이미지 대기 중에는 기존 이미지를 유지하고 미리보기가 닫히면 요청 상태를 정리합니다.
+
 ### 2D맵 편집 및 표시
 
 `Opnx2DMapControl`은 `Controls/Opnx2DMapControl` 아래에 독립적으로 구성하며 GIS 좌표·지도 공급자·CEF·DevExpress를 사용하지 않습니다. 장치 아이콘과 `Map2DItem.DataKey`의 의미는 애플리케이션이 지정합니다.
