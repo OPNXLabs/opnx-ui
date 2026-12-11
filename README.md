@@ -6,7 +6,21 @@
 
 Direct3D video · Multi-view · Playback timeline · 2D floor plans · Device navigation · Operational controls
 
-[NuGet](https://www.nuget.org/packages/OPNX.UI.WPF) · [Run the RTSP sample](https://github.com/OPNXLabs/opnx-samples#run-rtsp-viewer) · [Run the timeline sample](https://github.com/OPNXLabs/opnx-samples#run-playback-timeline) · [Commercial and OEM inquiries](#license-and-support)
+[NuGet](https://www.nuget.org/packages/OPNX.UI.WPF) · [Run the RTSP sample](https://github.com/OPNXLabs/opnx-samples#run-rtsp-viewer) · [Run the timeline sample](https://github.com/OPNXLabs/opnx-samples#run-playback-timeline) · [Commercial licensing and development inquiries](#license-and-support)
+
+## Build With OPNX
+
+Start with the public SDKs and runnable samples to evaluate the technology, then choose an approach that fits your team and project.
+
+| Approach | When to choose it |
+| --- | --- |
+| Evaluation and proof of concept | Check SDK capabilities, device compatibility and integration feasibility |
+| Commercial SDK licensing | Develop your own application with your own team |
+| Technical support and joint development | Discuss help with selected modules, device integrations or product development |
+| OEM development and supply | Discuss a product built and supplied to your requirements |
+| OPNX.V product adoption | Consider the separate VMS product once product information and availability are announced |
+
+Commercial use and redistribution require prior written permission. Licensing, development scope and support terms are agreed separately; the public evaluation license does not grant production rights.
 
 ![OPNX.V multi-channel monitoring interface built with OPNX.UI.WPF](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-live-monitoring.png)
 
@@ -17,6 +31,8 @@ OPNX.V uses OPNX.UI.WPF for its Windows monitoring and management clients. The c
 ![OPNX.V recorded-video search and multi-channel playback](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-recorded-video-search.png)
 
 The recorded-video search screen combines multi-channel video review with `OpnxPlaybackTimeline`, channel recording ranges, time navigation, playback-rate selection, and synchronized playback orchestration supplied by the application layer.
+
+OPNX.V is a separate VMS product built on OPNX.Lib and OPNX.UI. Its application source code will remain private. Product information and availability will be announced separately; the public SDKs and samples can be used without OPNX.V.
 
 ## Start Here
 
@@ -259,7 +275,7 @@ After packaging, check that the archive includes both READMEs, `LICENSE.txt`, `L
 
 ## Source And Published Package Scope
 
-Capabilities in this README describe current repository source. Previously published preview NuGet packages may contain earlier APIs and dependencies; check the selected version and its dependency graph. Public Samples use OPNX.Lib `0.1.0-preview.20261106.3` and OPNX.UI.WPF `0.1.0-preview.20261107.1` for reproducible execution. Individual projects such as `2DMap` can override the default package pin. Check the Samples [Directory.Build.props](https://github.com/OPNXLabs/opnx-samples/blob/master/Directory.Build.props) for the current pins; the samples do not demonstrate every capability in current source.
+Capabilities in this README describe current repository source. Previously published preview NuGet packages may contain earlier APIs and dependencies; check the selected version and its dependency graph. Public Samples use OPNX.Lib `0.1.0-preview.20261119.1` and OPNX.UI.WPF `0.1.0-preview.20261201.5` for reproducible execution. Individual projects such as `2DMap` can override the default package pin. Check the Samples [Directory.Build.props](https://github.com/OPNXLabs/opnx-samples/blob/master/Directory.Build.props) for the current pins; the samples do not demonstrate every capability in current source.
 
 ## Samples And Documentation
 
@@ -287,6 +303,8 @@ The original five WPF samples share OPNX.UI styles, OPNX.V Dark / Graphite / Lig
 - OPNX-owned code and dependencies have separate licenses. The repository's English license controls the final terms.
 
 ## License And Support
+
+Discuss commercial SDK licensing, technical support, device integration, joint development or OEM supply with OPNX. Usage and distribution rights, deliverables and support scope are defined by a separate agreement. Source-code delivery and modification rights for OEM projects are also agreed separately. OPNX.V product information and availability will be announced separately.
 
 OPNX.UI is source-available but is not permissively licensed open-source software. Commercial use, redistribution, OEM integration, or inclusion in commercial products requires prior written permission from OPNX. See [LICENSE.txt](https://github.com/OPNXLabs/opnx-ui/blob/master/LICENSE.txt), [LICENSE.ko.txt](https://github.com/OPNXLabs/opnx-ui/blob/master/LICENSE.ko.txt), and [THIRD-PARTY-NOTICES.md](https://github.com/OPNXLabs/opnx-ui/blob/master/THIRD-PARTY-NOTICES.md).
 

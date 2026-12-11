@@ -6,7 +6,21 @@
 
 Direct3D 영상 표시 · MultiView · 재생 타임라인 · 장치 탐색 · 운영 UI 컨트롤
 
-[NuGet](https://www.nuget.org/packages/OPNX.UI.WPF) · [RTSP 샘플 실행](https://github.com/OPNXLabs/opnx-samples/blob/master/README.ko.md#rtsp-viewer-실행) · [타임라인 샘플 실행](https://github.com/OPNXLabs/opnx-samples/blob/master/README.ko.md#playback-timeline-실행) · [상업 라이선스 및 OEM 문의](#라이선스-및-지원)
+[NuGet](https://www.nuget.org/packages/OPNX.UI.WPF) · [RTSP 샘플 실행](https://github.com/OPNXLabs/opnx-samples/blob/master/README.ko.md#rtsp-viewer-실행) · [타임라인 샘플 실행](https://github.com/OPNXLabs/opnx-samples/blob/master/README.ko.md#playback-timeline-실행) · [상용 라이선스 및 개발 문의](#라이선스-및-지원)
+
+## OPNX 활용 방식
+
+공개 SDK와 실행 가능한 샘플로 기술을 평가한 뒤, 개발팀의 역량과 프로젝트 범위에 맞는 활용 방식을 선택할 수 있습니다.
+
+| 활용 방식 | 적합한 경우 |
+| --- | --- |
+| 기술 평가·PoC | SDK 기능, 장비 호환성과 연동 가능성을 먼저 확인 |
+| 상용 SDK 라이선스 | 자체 개발팀이 직접 애플리케이션을 개발 |
+| 기술 지원·공동 개발 | 필요한 모듈, 장비 연동 또는 제품 개발 지원을 협의 |
+| OEM 개발·공급 | 고객 요구에 맞는 제품 개발과 공급을 협의 |
+| OPNX.V 제품 도입 | 제품 정보와 공급 방식 공개 후 별도 VMS 제품 도입을 검토 |
+
+상용 사용과 재배포에는 사전 서면 허가가 필요합니다. 라이선스, 개발 범위와 지원 조건은 별도 계약으로 정하며, 공개 평가 라이선스가 운영 환경 사용 권한을 부여하지는 않습니다.
 
 ![OPNX.UI.WPF로 개발 중인 OPNX.V 다채널 모니터링 화면](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-live-monitoring.png)
 
@@ -17,6 +31,8 @@ OPNX.V는 Windows 모니터링 및 관리 클라이언트에 OPNX.UI.WPF를 사�
 ![OPNX.V 저장영상 검색 및 다채널 재생 화면](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-recorded-video-search.png)
 
 저장영상 검색 화면은 다채널 영상 검토와 `OpnxPlaybackTimeline`, 채널별 녹화 구간, 시간 탐색, 재생 배속 선택 및 애플리케이션 계층의 동기 재생 오케스트레이션을 결합합니다.
+
+OPNX.V는 OPNX.Lib와 OPNX.UI를 기반으로 개발하는 별도의 VMS 제품입니다. 애플리케이션 소스 코드는 공개하지 않으며, 제품 정보와 공급 방식은 별도로 안내할 예정입니다. 공개 SDK와 샘플은 OPNX.V 없이 사용할 수 있습니다.
 
 ## 여기서 시작하세요
 
@@ -259,7 +275,7 @@ dotnet build OPNX.UI.slnx -c Debug --no-restore
 
 ## 소스와 배포 패키지의 기능 범위
 
-이 README의 기능 설명은 현재 저장소 소스를 기준으로 합니다. 이미 게시된 Preview NuGet 패키지는 이전 API와 의존성을 포함할 수 있습니다. 패키지 설치 시 선택한 버전의 릴리스와 의존성을 확인하세요. 공개 Samples는 재현 가능한 실행을 위해 OPNX.Lib `0.1.0-preview.20261106.3`과 OPNX.UI.WPF `0.1.0-preview.20261107.1`을 사용합니다. `2DMap`처럼 개별 프로젝트에서 패키지 버전을 재정의할 수 있습니다. 현재 기준 버전은 Samples의 [Directory.Build.props](https://github.com/OPNXLabs/opnx-samples/blob/master/Directory.Build.props)를 확인하세요. 최신 소스 기능 전체를 보여주는 샘플 모음은 아닙니다.
+이 README의 기능 설명은 현재 저장소 소스를 기준으로 합니다. 이미 게시된 Preview NuGet 패키지는 이전 API와 의존성을 포함할 수 있습니다. 패키지 설치 시 선택한 버전의 릴리스와 의존성을 확인하세요. 공개 Samples는 재현 가능한 실행을 위해 OPNX.Lib `0.1.0-preview.20261119.1`과 OPNX.UI.WPF `0.1.0-preview.20261201.5`을 사용합니다. `2DMap`처럼 개별 프로젝트에서 패키지 버전을 재정의할 수 있습니다. 현재 기준 버전은 Samples의 [Directory.Build.props](https://github.com/OPNXLabs/opnx-samples/blob/master/Directory.Build.props)를 확인하세요. 최신 소스 기능 전체를 보여주는 샘플 모음은 아닙니다.
 
 ## 샘플 및 문서
 
@@ -287,6 +303,8 @@ dotnet build OPNX.UI.slnx -c Debug --no-restore
 - OPNX 소유 코드와 의존성의 라이선스는 각각 적용됩니다. 최종 조건은 저장소의 영문 라이선스를 확인하세요.
 
 ## 라이선스 및 지원
+
+자체 제품 개발을 위한 SDK 라이선스, 기술 지원, 장비 연동, 공동 개발 및 OEM 공급을 상담할 수 있습니다. 사용·배포 권한과 개발 결과물, 지원 범위는 별도 계약으로 정합니다. OEM 프로젝트의 소스 제공과 수정 권한도 개별 계약으로 정하며, OPNX.V 제품 정보와 공급 방식은 별도로 안내할 예정입니다.
 
 OPNX.UI는 source-available이지만 permissive 오픈 소스 라이선스가 아닙니다. 상업적 사용, 재배포, OEM 통합 또는 상용 제품 포함에는 OPNX의 사전 서면 허가가 필요합니다. [LICENSE.txt](https://github.com/OPNXLabs/opnx-ui/blob/master/LICENSE.txt), [LICENSE.ko.txt](https://github.com/OPNXLabs/opnx-ui/blob/master/LICENSE.ko.txt), [THIRD-PARTY-NOTICES.md](https://github.com/OPNXLabs/opnx-ui/blob/master/THIRD-PARTY-NOTICES.md)를 확인하십시오.
 
