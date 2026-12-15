@@ -69,7 +69,7 @@ The full MIT license text is provided in:
 ## SkiaSharp And 2D Map Rendering
 
 - Components: `SkiaSharp` and the selected native Skia runtime assets (Windows builds use `SkiaSharp.NativeAssets.Win32`).
-- Dependency: supplied through OPNX.Lib/OPNX.Lib.Media; the restored graph determines the exact version. Current Lib source declares `4.156.0`; older published OPNX packages can differ.
+- Dependency: supplied through OPNX.Lib/OPNX.Lib.Media; the restored graph determines the exact version. Current Lib source declares `4.157.0`; older published OPNX packages can differ.
 - License: SkiaSharp's MIT text is preserved in [third_party_licenses/SkiaSharp-MIT.txt](third_party_licenses/SkiaSharp-MIT.txt).
 - Native notices: [third_party_licenses/SkiaSharp-Native-THIRD-PARTY-NOTICES.txt](third_party_licenses/SkiaSharp-Native-THIRD-PARTY-NOTICES.txt), verified against the Windows native-assets `4.157.0` package. Match these notices to the actual runtime shipped when changing dependency versions.
 - Usage: `Opnx2DMapControl` renders backgrounds, shapes, images, text and polylines. It does not bundle a GIS SDK, map tiles or a browser runtime.
