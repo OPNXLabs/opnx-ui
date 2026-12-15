@@ -2,32 +2,27 @@
 
 [한국어](https://github.com/OPNXLabs/opnx-ui/blob/master/README.ko.md)
 
-**Windows WPF controls for monitoring, multi-view video and recorded-video review interfaces.**
+**A Windows WPF UI library for VMS and custom monitoring applications.**
+
+Compose multi-channel video displays, recording/event timelines and 2D maps with tree views, lists, search, paging and input controls. Apply consistent themes and colors, and connect OPNX.Lib to build monitoring interfaces that bring video, maps and device status together.
 
 [Developer quick start](#start-here) · [Discuss a project](#video-integration-and-custom-development)
 
-## Video Integration And Custom Development
+![OPNX.V multi-channel monitoring built on the OPNX SDKs](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-live-monitoring.png)
 
-OPNX works with customers to connect video to their existing systems and operator workflows. Start with a scoped paid proof of concept (PoC), then agree the development, integration, OEM supply or joint-development scope that the results support.
+Representative multi-channel OPNX.V screen built on OPNX.Lib and OPNX.UI. The product GIF below demonstrates one channel's live, recording and playback workflow.
 
-| Project need | Scope to discuss |
+## What You Can Build
+
+| Foundation | Interfaces you can build |
 | --- | --- |
-| VMS/NVR or an existing monitoring system | Camera connectivity, live viewing, recording/search and operator UI integration |
-| RTSP/WebRTC streaming | Desktop or browser delivery, signaling and deployment constraints |
-| AI or sensor events | Mapping external events to devices and timestamps, then connecting alarms and video review |
-| Weather data and road-risk events | Data-source integration, event mapping and development/validation collaboration |
+| Video presentation and MultiView | Multi-channel live viewing and video review |
+| PlaybackTimeline | Recording/event navigation and thumbnail preview UI |
+| 2D maps | Device placement, status and alarms on floor plans |
+| Tree views, lists, search and paging | Device navigation, results and configuration screens |
+| Themes, inputs and operational controls | Consistent application-wide operator UI |
 
-Object detection, black-ice detection and weather-linked road-risk handling are examples of potential project or validation work. They are not claims of completed field deployments, certification, validated safety performance or generally available OPNX features.
-
-### From A Paid PoC To Delivery
-
-1. Share the existing system, video/data interfaces, operator scenario and deployment constraints.
-2. Agree a narrow paid PoC, inputs, deliverables and acceptance criteria before work begins.
-3. Use the results to agree the implementation, delivery, source-code rights, support and commercial permissions in writing.
-
-For a project discussion, contact **opnx@opnx.kr** or visit [OPNX](https://www.opnx.kr/). A useful first brief names the system to integrate, the expected input/output and one workflow to demonstrate. Do not send credentials or private footage in the initial inquiry.
-
-Public SDK code and samples provide a technical evaluation entry point. Internal non-production evaluation is distinct from paid customer work; the public license does not authorize production, customer-facing use, commercial integration or redistribution. SDK-only licensing can also be discussed where it fits the project.
+The controls provide presentation and interaction; the application supplies video acquisition/decoding, recording queries, device status and alarm data.
 
 ## Components And Project Scope
 
@@ -40,6 +35,14 @@ Public SDK code and samples provide a technical evaluation entry point. Internal
 
 The initial OPNX.V configuration is scoped to the first customer's requirements. Its source remains private. Public availability, pricing, advertising model and release dates are not committed here.
 
+## OPNX.V Product Demonstration
+
+OPNX.V demonstrates how the same foundations are composed into actual live-monitoring, recording, search and alarm workflows.
+
+![Actual OPNX.V live monitoring and recorded playback with synthetic road footage](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-live-record-playback.gif)
+
+Synthetic road footage travels over local RTSP into actual OPNX.V live monitoring, recording files and timeline playback. A separate demo database, account and storage were used. The 12-second clip cuts from live to recorded playback and omits the recording wait. It was captured from the app visual tree and video-capture API, without the desktop. This is a product demonstration, separate from the SDK samples and not an installer or a public release.
+
 ## Start Here
 
 ```powershell
@@ -50,12 +53,6 @@ Use [`OPNX.Samples.RtspViewer`](https://github.com/OPNXLabs/opnx-samples/tree/ma
 
 
 OPNX.UI is the reusable .NET UI foundation for OPNX video clients. The current implementation is `OPNX.UI.WPF`, a Windows WPF control library for VMS, NVR, monitoring, playback, and review applications.
-
-## OPNX.V Product Demonstration
-
-![Actual OPNX.V live monitoring and recorded playback with synthetic road footage](https://raw.githubusercontent.com/OPNXLabs/opnx-ui/master/docs/images/opnx-v-live-record-playback.gif)
-
-Synthetic road footage travels over local RTSP into actual OPNX.V live monitoring, recording files and timeline playback. A separate demo database, account and storage were used. The 12-second clip cuts from live to recorded playback and omits the recording wait. It was captured from the app visual tree and video-capture API, without the desktop. This is a product demonstration, separate from the SDK samples and not an installer or a public release.
 
 ## Video UI Components That Are Usually Product Code
 
@@ -315,6 +312,29 @@ The original five WPF samples share OPNX.UI styles, OPNX.V Dark / Graphite / Lig
 - Production use, customer-facing services, commercial/OEM integration, and redistribution require prior written permission.
 - Permission to modify evaluation code does not grant permission to include it in a commercial product or redistribute modified copies.
 - OPNX-owned code and dependencies have separate licenses. The repository's English license controls the final terms.
+
+## Video Integration And Custom Development
+
+OPNX works with customers to connect video to their existing systems and operator workflows. Start with a scoped paid proof of concept (PoC), then agree the development, integration, OEM supply or joint-development scope that the results support.
+
+| Project need | Scope to discuss |
+| --- | --- |
+| VMS/NVR or an existing monitoring system | Camera connectivity, live viewing, recording/search and operator UI integration |
+| RTSP/WebRTC streaming | Desktop or browser delivery, signaling and deployment constraints |
+| AI or sensor events | Mapping external events to devices and timestamps, then connecting alarms and video review |
+| Weather data and road-risk events | Data-source integration, event mapping and development/validation collaboration |
+
+Object detection, black-ice detection and weather-linked road-risk handling are examples of potential project or validation work. They are not claims of completed field deployments, certification, validated safety performance or generally available OPNX features.
+
+### From A Paid PoC To Delivery
+
+1. Share the existing system, video/data interfaces, operator scenario and deployment constraints.
+2. Agree a narrow paid PoC, inputs, deliverables and acceptance criteria before work begins.
+3. Use the results to agree the implementation, delivery, source-code rights, support and commercial permissions in writing.
+
+For a project discussion, contact **opnx@opnx.kr** or visit [OPNX](https://www.opnx.kr/). A useful first brief names the system to integrate, the expected input/output and one workflow to demonstrate. Do not send credentials or private footage in the initial inquiry.
+
+Public SDK code and samples provide a technical evaluation entry point. Internal non-production evaluation is distinct from paid customer work; the public license does not authorize production, customer-facing use, commercial integration or redistribution. SDK-only licensing can also be discussed where it fits the project.
 
 ## License And Support
 
