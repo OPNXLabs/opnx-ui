@@ -272,7 +272,7 @@ Requirements: .NET 10 SDK and a Windows development environment with WPF support
 
 Release selects the optimized build configuration; the `-preview` version suffix keeps the package a prerelease. The package date defaults to the local build date. For repeatable packaging, pass `-p:PreviewDate=yyyyMMdd -p:PreviewRevision=1` with the intended date; use a higher revision for another package on that date. The revision is independent of the Lib package revision.
 
-The default `OpnxLibVersion` is `0.1.0-preview.20261202.3`, currently a local validation package. Until it is published, prepare that Lib `.nupkg` in a local NuGet source before building. To select another validated version, pass `-p:OpnxLibVersion=<version>` consistently to restore, build and pack. Dev-solution builds alone do not validate NuGet consumption.
+The default `OpnxLibVersion` is `0.1.0-preview.20261215.1`, published on NuGet.org. Package-mode restore uses that public Lib version. To select another validated version, pass `-p:OpnxLibVersion=<version>` consistently to restore, build and pack. Validate the restored dependency graph and resulting UI package; Dev-solution builds alone do not validate NuGet consumption.
 
 ```powershell
 dotnet restore OPNX.UI.slnx -p:Configuration=Debug -p:RestoreAdditionalProjectSources="<local-package-directory>"

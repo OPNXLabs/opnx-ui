@@ -272,7 +272,7 @@ dotnet pack .\src\OPNX.UI.WPF\OPNX.UI.WPF.csproj -c Release -p:Platform=x64
 
 Release는 최적화 빌드 구성이며 버전의 `-preview` 접미사는 패키지를 사전 릴리스로 유지합니다. 패키지 날짜 기본값은 로컬 빌드 날짜입니다. 패키징 버전을 고정하려면 `-p:PreviewDate=yyyyMMdd -p:PreviewRevision=1`에 실제 날짜를 지정하고, 같은 날짜에 다른 패키지를 게시할 때는 Revision을 올립니다. UI의 Revision은 Lib 패키지의 Revision과 별개입니다.
 
-기본 `OpnxLibVersion`은 `0.1.0-preview.20261202.3`입니다. 이 버전은 현재 로컬 검증 패키지로, 게시 전에는 같은 버전의 Lib `.nupkg`를 로컬 NuGet 소스에 준비해야 합니다. 다른 검증 버전은 `-p:OpnxLibVersion=<version>`으로 지정하되 복원·빌드·패키징에 같은 값을 사용하십시오. Dev 솔루션 빌드만으로는 NuGet 사용 경로를 검증하지 못합니다.
+기본 `OpnxLibVersion`은 NuGet.org에 게시된 `0.1.0-preview.20261215.1`입니다. 패키지 모드에서는 이 공개 Lib 버전을 복원합니다. 다른 검증 버전은 `-p:OpnxLibVersion=<version>`으로 지정하되 복원·빌드·패키징에 같은 값을 사용하십시오. 복원된 의존성 그래프와 생성한 UI 패키지를 확인해야 하며, Dev 솔루션 빌드만으로는 NuGet 사용 경로를 검증하지 못합니다.
 
 ```powershell
 dotnet restore OPNX.UI.slnx -p:Configuration=Debug -p:RestoreAdditionalProjectSources="<local-package-directory>"
